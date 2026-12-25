@@ -2,6 +2,9 @@
 
 本目录存放数据库系列文章及其配图。总纲见 [00-系列总纲.md](./00-系列总纲.md)，全系列索引入口见 [00-索引.html](./00-索引.html)。
 
+- **在线索引页（GitHub Pages）**：<https://kennethfan.github.io/java-database-series/>
+- **文章仓库（含文章、配图与构建脚本）**：<https://github.com/kennethfan/java-database-series>
+
 **系列路线**：MySQL（12 篇完成）→ TiDB（10 篇规划）→ PolarDB for MySQL（8 篇规划），共 3 个子系列 / 30 篇（核心 15 + 扩展 15）。
 
 ---
