@@ -19,6 +19,10 @@ InnoDB 的存储单位是 **page（页）**，默认 16KB。理解这个前提�
 - **锁、事务、MVCC** 的很多实现都依赖页内结构：记录头里的事务信息、页目录、删除标记、事务 ID 都与页绑定（后面章节会反复回到这里）
 - 页还是 **Buffer Pool 的缓存单位**：命中缓存就是拿到一个页的内存镜像，未命中才发生一次物理页读
 
+把镜头再拉远一层：页不是孤立的。一张表（更准确地说，每个索引）由叶子段、非叶子段组成；段按区分配；16KB 页时一个区是 64 页、也就是 1MB；页里才装着一行行记录。图 1 画出了"表 → 表空间 → 段 → 区 → 页 → 行"这套层次，本篇其余部分都在拆最里面的那一层。
+
+![InnoDB 存储层次：从表到页](01-InnoDB页结构-figs/fig1-storage-hierarchy.png)
+
 ![代码 1](01-InnoDB页结构-figs/code-1.png)
 
 页大小在**初始化实例时**确定（`innodb_page_size`），可配 4K / 8K / 16K / 32K / 64K，默认 16K。注意这里的约束：它不是会话级或表级参数，实例创建后页大小就固定了，后续表空间里的页都按这个大小组织。所以评估"要不要改页大小"必须在建库前做，不能像改 Buffer Pool 那样在线调整。页越大，单页能容纳的记录和指针越多，树可能越矮；但每次 IO 搬运的字节也更多，空闲空间和碎片也更难利用。16K 是 InnoDB 在树高、单次 IO 大小和空间利用率之间的默认折中。
@@ -41,7 +45,9 @@ FIL_PAGE_PREV / FIL_PAGE_NEXT 把同一层级的 B+ 树页连成双向链表。�
 
 ## 三、核心数据结构：从 0 到 16383 走一遍
 
-![InnoDB 的 16KB 页](01-InnoDB页结构-figs/fig1-page.png)
+![InnoDB 的 16KB 页结构速查](01-InnoDB页结构-figs/fig2-page-overview.png)
+
+![16KB 页物理布局：从 0 到 16383](01-InnoDB页结构-figs/fig3-page-layout.png)
 
 一张 16KB 的索引页，逻辑上分成 7 段，从前往后依次是：File Header（38B）、Page Header（56B）、Infimum 与 Supremum（两个哨兵记录）、User Records（按 key 有序的用户记录）、Free Space（空闲空间）、Page Directory（页尾的稀疏目录）、File Trailer（最后 8B）。数据区从偏移 94 开始，因为 `PAGE_HEADER = 38`，Page Header 之后还有两个 FSEG 头（各 10B）才到页面数据区；PAGE_DATA = 38 + 36 + 2&#42;10 = 94。这个偏移关系是后面理解"记录头在 rec 之前"的基础。
 
@@ -109,7 +115,7 @@ Page Directory 是页尾的**稀疏目录**：
 
 先看整体流程：给定主键与根页号，沿着 B+ 树逐层下降，直到 `PAGE_LEVEL = 0` 的叶子页，再在页内定位到记录。下图把"树下降"和"页内查找"串成一条链路，并标出两个分支：非叶子页要继续取子页号，叶子页才返回整行。
 
-![按主键定位一条记录的端到端流程](01-InnoDB页结构-figs/fig2-lookup-flow.png)
+![按主键定位一条记录的端到端流程](01-InnoDB页结构-figs/fig4-lookup-flow.png)
 
 1. **从根页开始**（根页号记录在建表时创建的 dict_index_t 里），对页内做**二分**：二分 Page Directory 的 slot，每个 slot 指向组内最后一条记录，比较 key 后把范围缩到一组；
 2. 组内沿 next_record 链线性比较 key（一组最多 8 条），找到"命中记录"或"夹住 key 的两条相邻记录"；
@@ -123,7 +129,7 @@ Page Directory 是页尾的**稀疏目录**：
 
 插入比查询多一步"写"：先找到目标叶子页，再在页内分配空间、挂链、维护目录；如果目标页放不下，就触发分裂。下图把页内状态变化、目录约束和分裂回退放在一张图里。
 
-![插入记录时的页内状态与分裂决策](01-InnoDB页结构-figs/fig3-insert-split.png)
+![插入记录时的页内状态与分裂决策](01-InnoDB页结构-figs/fig5-insert-split.png)
 
 具体顺序如下：
 
@@ -142,6 +148,10 @@ COMPACT 行格式的记录，从 rec 向前看，其物理布局依次是：**5 
 - **NULL 位图**：只存可为 NULL 的列，按逆序；不为 NULL 的可空列也要在位图里占位，所以"可空列多"会增加每行开销；
 - **系统列**：DB_TRX_ID（6 字节，最后修改该行的事务 ID）、DB_ROLL_PTR（7 字节，指向 undo log 的回滚指针）；没有显式主键时还可能有 DB_ROW_ID。有显式主键的表不会额外生成 DB_ROW_ID；
 - 主键值也在记录里（**聚簇索引**叶子记录本身包含全行）；**二级索引的叶子记录**里存的是"索引列 + 主键值"（M2 讲回表）。
+
+图 6 拿 users 表的一行（id=1、name='Alice'、age=30）把这套布局画了出来：rec 之前依次是 5B 记录头、变长字段长度列表、NULL 位图；rec 起是记录数据，聚簇索引叶子记录按 主键 → DB_TRX_ID → DB_ROLL_PTR → 其余列 排。
+
+![COMPACT 行记录的物理布局](01-InnoDB页结构-figs/fig6-record-layout.png)
 
 这些是 M2（B+ 树与聚簇索引）、M8（MVCC）的基础。特别要记住：记录头中的 deleted 标记与 DB_TRX_ID、undo 指针一起决定了 MVCC 的可见性判断，而 heap_no/next_record 决定了这条记录在页里的位置，两者不是一回事。
 

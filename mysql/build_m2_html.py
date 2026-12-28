@@ -291,7 +291,7 @@ def convert(md: str) -> str:
     <span style="display:inline-block;font-size:12px;color:{ACCENT};border:1px solid #a8cfcb;border-radius:999px;padding:3px 12px;letter-spacing:0.5px;margin-bottom:14px;">MySQL 源码深挖 ②/12 · 核心篇</span>
     <h1 style="font-size:24px;line-height:1.45;font-weight:700;letter-spacing:0.3px;margin:0 0 10px;color:{INK};">{title}</h1>
     <p style="margin:0 0 16px;color:{ACCENT};font-size:15px;font-weight:600;line-height:1.6;">{inline(subtitle)}</p>
-    <p style="margin:0;color:{FAINT};font-size:12px;">约 2900 字 · 阅读约 13 分钟 · 2026-12-21</p>
+    <p style="margin:0;color:{FAINT};font-size:12px;">约 5780 字 · 阅读约 15 分钟 · 2026-12-28</p>
   </section>
 
 {body}

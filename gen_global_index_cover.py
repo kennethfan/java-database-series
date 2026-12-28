@@ -52,7 +52,7 @@ d.text((132, 156), "JAVA DATABASE DEEP DIVE   ·   GLOBAL INDEX", font=F(22), fi
 d.text((132, 210), "全局索引", font=F(46), fill=TEXT)
 d.text((132, 296), "3 个子系列", font=F(40), fill=ACCENT)
 
-d.text((132, 410), "1/3 已完成 · MySQL 12 篇 · 5.76 万字", font=F(20), fill=SUB)
+d.text((132, 410), "1/3 已完成 · MySQL 12 篇 · 5.80 万字", font=F(20), fill=SUB)
 d.text((132, 460), "MySQL → TiDB → PolarDB · TiDB/PolarDB 规划中", font=F(18), fill=MUTED)
 d.text((132, 646), "java-database-series  ·  MySQL done  ·  TiDB → PolarDB", font=M(20), fill=MUTED)
 d.text((132 + d.textlength("java-database-series  ·  MySQL done  ·  TiDB → PolarDB", font=M(20)), 646), "", font=F(20), fill=MUTED)
