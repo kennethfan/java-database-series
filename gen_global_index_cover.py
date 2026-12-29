@@ -1,5 +1,5 @@
-"""生成 R3（dict 与 rehash）公众号封面。
-构图：左侧标题，右侧「双表迁移三阶段」对照卡片。
+"""生成数据库系列全局索引封面。
+构图：左侧标题，右侧三系列与收尾卡片。
 """
 import time
 from pathlib import Path
@@ -52,17 +52,17 @@ d.text((132, 156), "JAVA DATABASE DEEP DIVE   ·   GLOBAL INDEX", font=F(22), fi
 d.text((132, 210), "全局索引", font=F(46), fill=TEXT)
 d.text((132, 296), "3 个子系列", font=F(40), fill=ACCENT)
 
-d.text((132, 410), "2/3 已完成 · MySQL 12 + TiDB 10 · 11.74 万字", font=F(20), fill=SUB)
-d.text((132, 460), "MySQL → TiDB → PolarDB · PolarDB 规划中", font=F(18), fill=MUTED)
-d.text((132, 646), "java-database-series  ·  MySQL/TiDB done  ·  PolarDB next", font=M(20), fill=MUTED)
+d.text((132, 410), "3/3 已完成 · MySQL 12 + TiDB 10 + PolarDB 8 · 16.38 万字", font=F(20), fill=SUB)
+d.text((132, 460), "MySQL → TiDB → PolarDB · 30 篇完结", font=F(18), fill=MUTED)
+d.text((132, 646), "java-database-series  ·  MySQL/TiDB/PolarDB done", font=M(20), fill=MUTED)
 d.text((132 + d.textlength("java-database-series  ·  MySQL done  ·  TiDB → PolarDB", font=M(20)), 646), "", font=F(20), fill=MUTED)
 
 # 右侧四张形态卡
 rows = [
     ("① MySQL", "已完成 · 12 篇", "存储/索引/SQL/事务锁/复制/MGR", BLUE),
     ("② TiDB", "已完成 · 10 篇（5+5）", "架构/TiKV/事务/优化器/PD/HTAP", TEAL),
-    ("③ PolarDB for MySQL", "待写 · 8 篇（5+3）", "计算存储分离/PolarFS/只读/迁移", AMBER),
-    ("④ 演进路线", "MySQL → TiDB → PolarDB", "下一站：PolarDB for MySQL", PURPLE),
+    ("③ PolarDB for MySQL", "已完成 · 8 篇（5+3）", "计算存储分离/PolarFS/只读/迁移", AMBER),
+    ("④ 演进路线", "MySQL → TiDB → PolarDB", "3/3 完结 · 30 篇 · 16.38 万字", PURPLE),
 ]
 y = 108
 for name, tag, desc, color in rows:

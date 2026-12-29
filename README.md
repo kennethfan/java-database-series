@@ -5,7 +5,7 @@
 - **在线索引页（GitHub Pages）**：<https://kennethfan.github.io/java-database-series/>
 - **文章仓库（含文章、配图与构建脚本）**：<https://github.com/kennethfan/java-database-series>
 
-**系列路线**：MySQL（12 篇完成）→ TiDB（10 篇完成）→ PolarDB for MySQL（8 篇规划），共 3 个子系列 / 30 篇（核心 15 + 扩展 15）。当前 2/3 子系列、22/30 篇、约 11.74 万字。
+**系列路线**：MySQL（12 篇完成）→ TiDB（10 篇完成）→ PolarDB for MySQL（8 篇完成），共 3 个子系列 / 30 篇（核心 15 + 扩展 15）。**当前 3/3 子系列、30/30 篇、163769 中文字（约 16.38 万字），全部完结。**
 
 ---
 
@@ -18,7 +18,10 @@
 - **TiDB 子系列**：10 篇全部完成（核心 5 + 扩展 5），59363 中文字、60 张代码截图、60 张内容配图；源码基线 v8.5.8（TiDB/TiKV/PD/TiFlash/TiFlow）。
   - 子系列索引：[tidb/00-索引.html](./tidb/00-索引.html)
   - 知识地图：`tidb/00-索引-figs/fig1-map.png`
-- **PolarDB for MySQL 子系列**：8 篇（5 核心 + 3 扩展）规划中，下一站；大纲见总纲第四部分。
+- **PolarDB for MySQL 子系列**：8 篇全部完成（核心 5 + 扩展 3），46374 中文字、48 张代码截图、48 张内容配图；PolarDB MySQL 内核闭源，源码口径为官方文档（2026-12-28 读取）+ MySQL 8.0.40 公共基线。
+  - 子系列索引：[polardb/00-索引.html](./polardb/00-索引.html)
+  - 知识地图：`polardb/00-索引-figs/fig1-map.png`
+  - 大纲与口径：[polardb/00-写作提纲.md](./polardb/00-写作提纲.md)
 
 ## 目录结构
 
@@ -35,13 +38,20 @@ java-database-series/
 │   ├── build_mysql_code.py / build_mN_html.py
 │   ├── gen_mN_cover.py / gen_mN_figs.py
 │   └── 01-InnoDB页结构-figs/ ... (代码图、内容图、web/*.jpg、封面)
-└── tidb/                       # TiDB 10 篇 + 子系列索引 + 构建/配图脚本
+├── tidb/                       # TiDB 10 篇 + 子系列索引 + 构建/配图脚本
+│   ├── 00-索引.{src.md,md,html}
+│   ├── 01-整体架构.{src.md,md,html}
+│   ├── ... / 10-MySQL兼容与迁移.*
+│   ├── build_tidb_code.py / build_tN_html.py
+│   ├── gen_tN_cover.py / gen_tN_figs.py
+│   └── 0N-*-figs/ ... (代码图、内容图、web/*.jpg、封面)
+└── polardb/                    # PolarDB for MySQL 8 篇 + 子系列索引 + 构建/配图脚本
     ├── 00-索引.{src.md,md,html}
-    ├── 01-整体架构.{src.md,md,html}
-    ├── ... / 10-MySQL兼容与迁移.*
-    ├── build_tidb_code.py / build_tN_html.py
-    ├── gen_tN_cover.py / gen_tN_figs.py
-    └── 0N-*-figs/ ... (代码图、内容图、web/*.jpg、封面)
+    ├── 01-架构与计算存储分离.{src.md,md,html}
+    ├── ... / 08-运维监控与性能调优.*
+    ├── build_polardb_code.py / build_pN_html.py
+    ├── gen_pN_cover.py / gen_pN_figs.py
+    └── 0N-*-figs/ ... (代码/配置图、内容图、web/*.jpg、封面)
 ```
 
 ## 双文件约定
@@ -66,6 +76,9 @@ cd mysql && python3 build_mysql_index_html.py
 # TiDB 子系列索引与配图
 cd tidb && python3 gen_tidb_index_figs.py && python3 gen_tidb_index_cover.py && python3 build_tidb_index_html.py
 
+# PolarDB 子系列索引与配图
+cd polardb && python3 gen_polardb_index_figs.py && python3 gen_polardb_index_cover.py && python3 build_polardb_index_html.py
+
 # 数据库系列全局索引与配图
 python3 gen_global_index_figs.py
 python3 build_global_index_html.py
@@ -85,3 +98,4 @@ python3 gen_global_index_cover.py
 ## 迁移记录
 
 - 2026-12-25：MySQL 12 篇从 `java-middleware-series` 迁入本仓库，原中间件系列缩为 11 个子系列 / 99 篇文章；本仓库初始化为独立数据库系列（MySQL → TiDB → PolarDB）。
+- 2026-12-29：PolarDB for MySQL 8 篇（P1–P8）全部完结，建立子系列索引/知识地图/封面；数据库系列累计 3/3 子系列、30/30 篇、163769 中文字，全局索引/地图/封面同步收尾。
